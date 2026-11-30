@@ -1,49 +1,6 @@
 import bcrypt from "bcryptjs";
 import { pool } from "./pool.js";
-
-function readHiddenPassword(prompt) {
-  if (!process.stdin.isTTY || !process.stdout.isTTY) {
-    throw new Error("Run npm run driver:setup in an interactive terminal.");
-  }
-
-  return new Promise((resolve, reject) => {
-    const wasRaw = process.stdin.isRaw;
-    let password = "";
-    process.stdout.write(prompt);
-    process.stdin.setEncoding("utf8");
-    process.stdin.setRawMode(true);
-    process.stdin.resume();
-
-    function finish(error) {
-      process.stdin.off("data", handleInput);
-      process.stdin.setRawMode(wasRaw ?? false);
-      process.stdin.pause();
-      process.stdout.write("\n");
-      if (error) reject(error);
-      else resolve(password);
-    }
-
-    function handleInput(chunk) {
-      for (const character of chunk) {
-        if (character === "\u0003" || character === "\u0004") {
-          finish(new Error("Password entry cancelled."));
-          return;
-        }
-        if (character === "\r" || character === "\n") {
-          finish();
-          return;
-        }
-        if (character === "\u007f" || character === "\b") {
-          password = Array.from(password).slice(0, -1).join("");
-        } else if (character >= " ") {
-          password += character;
-        }
-      }
-    }
-
-    process.stdin.on("data", handleInput);
-  });
-}
+import { readHiddenPassword } from "./terminalInput.js";
 
 async function setupDriver() {
   process.stdout.write("Setting up driver account Driver1.\n");

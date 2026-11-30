@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import { driverUsernameExists } from "../../repositories/driverRepository.js";
 import { createUser } from "../../repositories/userRepository.js";
 import { AuthError } from "../../services/authErrors.js";
 import {
@@ -14,6 +15,10 @@ export async function register(request, response) {
   assertSessionConfigured();
   const profile = validateProfile(request.body);
   const password = validatePassword(request.body?.password);
+
+  if (await driverUsernameExists(profile.username)) {
+    throw new AuthError(409, "ชื่อผู้ใช้นี้ถูกใช้โดยบัญชีคนขับแล้ว");
+  }
 
   let user;
   try {

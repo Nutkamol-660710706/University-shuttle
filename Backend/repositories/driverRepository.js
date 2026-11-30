@@ -18,6 +18,17 @@ export async function findDriverByUsername(username) {
   return rows[0] ?? null;
 }
 
+export async function driverUsernameExists(username) {
+  const { rowCount } = await pool.query(
+    `SELECT 1
+     FROM drivers
+     WHERE lower(username) = lower($1)
+     LIMIT 1`,
+    [username],
+  );
+  return rowCount > 0;
+}
+
 export async function findDriverSessionById(id) {
   const { rows } = await pool.query(
     `SELECT id, username, full_name AS "fullName",

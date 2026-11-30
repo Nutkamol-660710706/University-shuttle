@@ -12,7 +12,8 @@
     "test": "node --test",
     "start": "node Backend/index.js",
     "db:setup": "node Backend/db/setup.js",
-    "driver:setup": "node Backend/db/setupDriver.js"
+    "driver:setup": "node Backend/db/setupDriver.js",
+    "driver:create": "node Backend/db/createDriver.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

@@ -34,7 +34,9 @@ npm run dev
 
 `npm run db:setup` สร้างตาราง `bus_stops`, `routes`, `route_stops`, `users`, `drivers`, `driver_trips`, `user_locations` และ `user_waiting_stops` พร้อม seed ข้อมูลเริ่มต้นจาก `Frontend/data.js` สามารถรันซ้ำเพื่ออัปเดตข้อมูล seed และ schema ได้
 
-หลังสร้าง schema แล้ว `npm run driver:setup` จะให้ตั้งและยืนยันรหัสผ่านของบัญชี `Driver1` ผ่าน terminal โดยไม่แสดงตัวอักษรขณะพิมพ์ และบันทึกเฉพาะ bcrypt hash ลงฐานข้อมูล ใช้คำสั่งนี้ซ้ำเพื่อเปลี่ยนรหัสผ่านได้ โดยจะยกเลิก session คนขับเดิม รหัสผ่านต้องยาวอย่างน้อย 12 ตัวอักษรและไม่เกิน 72 bytes
+หลังสร้าง schema แล้ว `npm run driver:setup` จะให้ตั้งและยืนยันรหัสผ่านของบัญชี `Driver1` ผ่าน terminal โดยไม่แสดงตัวอักษรขณะพิมพ์ และบันทึกเฉพาะ bcrypt hash ลงฐานข้อมูล ใช้คำสั่งนี้ซ้ำเพื่อเปลี่ยนรหัสผ่านได้ โดยจะยกเลิก session คนขับเดิม
+
+ใช้ `npm run driver:create` เพื่อเพิ่มบัญชีคนขับ: กรอก username และชื่อ จากนั้นกรอกรหัสผ่านและยืนยันผ่าน terminal (รหัสผ่านไม่แสดงขณะพิมพ์) ต้องใช้ username 3–32 ตัวอักษรและรหัสผ่านอย่างน้อย 12 ตัวอักษร ไม่เกิน 72 bytes คำสั่งจะปฏิเสธ username ที่ชนกับบัญชีสมาชิกหรือบัญชีคนขับ และเก็บเฉพาะ bcrypt hash; ไม่มี API สมัครคนขับสาธารณะ
 
 Schema ยังสร้างตาราง `auth_sms_rate_limits` และ `auth_login_rate_limits` สำหรับจำกัดการขอ OTP/ลองเข้าสู่ระบบ รหัสผ่านเก็บเป็น bcrypt hash; OTP ตรวจผ่าน Twilio Verify และไม่เก็บรหัส OTP ในฐานข้อมูล
 
