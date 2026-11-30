@@ -44,7 +44,7 @@ Schema ยังสร้างตาราง `auth_sms_rate_limits` และ 
 
 ## Deploy บน Vercel
 
-โปรเจกต์ใช้ Vercel Function แบบ catch-all เพียงหนึ่งตัวใน `api/[...path].js` เพื่อให้ API ทั้งหมดใช้ Express routes ชุดเดียวกับ Backend และอยู่ในข้อจำกัด 12 Functions ของ Hobby plan ส่วนการเชื่อม Neon ใช้ `DATABASE_URL` ฝั่ง server เท่านั้น
+โปรเจกต์ใช้ Vercel Function เพียงหนึ่งตัวใน `api/index.js` และ rewrite ทุก `/api/*` ไปยัง function นี้ เพื่อให้ API ทั้งหมดใช้ Express routes ชุดเดียวกับ Backend และอยู่ในข้อจำกัด 12 Functions ของ Hobby plan ส่วนการเชื่อม Neon ใช้ `DATABASE_URL` ฝั่ง server เท่านั้น
 
 1. Import repository นี้ใน Vercel โดยใช้ repository root เป็น Root Directory
 2. ใน **Project Settings → Environment Variables** เพิ่ม `DATABASE_URL` และ `AUTH_SECRET` (จำเป็นสำหรับสมัคร/เข้าสู่ระบบ) ส่วน `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` และ `TWILIO_VERIFY_SERVICE_SID` เป็นตัวเลือกและจำเป็นเฉพาะเมื่อเปิดกู้รหัสผ่านทาง SMS เลือก environment ที่ต้องการใช้ (เช่น Production) ใช้ `AUTH_SECRET` ชุดเดียวกันทุก deployment ที่ต้องการให้ cookie/session ทำงานต่อเนื่อง
@@ -57,7 +57,7 @@ Schema ยังสร้างตาราง `auth_sms_rate_limits` และ 
 
 - `Frontend/` — React UI, API client, hooks และ components
 - `Backend/` — Express app, routes, controllers, repositories และ PostgreSQL connection
-- `api/[...path].js` — Vercel Function เดียวสำหรับ API production ทั้งหมด
+- `api/index.js` — Vercel Function เดียวสำหรับ API production ทั้งหมด
 - `Database/schema.sql` — schema ตารางสำหรับ Neon PostgreSQL
 
 API สำหรับข้อมูลแผนที่:
