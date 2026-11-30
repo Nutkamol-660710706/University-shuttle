@@ -1211,6 +1211,131 @@ button {
   box-shadow: 0 7px 24px #263b3b1a;
 }
 
+.driver-stops-panel {
+  position: absolute;
+  z-index: 800;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  width: min(310px, calc(100% - 32px));
+  max-height: min(calc(100% - 32px), 440px);
+  flex-direction: column;
+  gap: 9px;
+  overflow: hidden;
+  padding: 13px;
+  border: 1px solid #e8edeb;
+  border-radius: 11px;
+  background: #fffffff2;
+  box-shadow: 0 7px 24px #263b3b1a;
+}
+
+.driver-stops-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #168b78;
+}
+
+.driver-stops-heading > span {
+  display: grid;
+  gap: 3px;
+}
+
+.driver-stops-heading strong {
+  color: #2e4654;
+  font-size: 11px;
+}
+
+.driver-stops-heading small,
+.driver-stops-empty,
+.driver-stops-error {
+  color: #829197;
+  font-size: 9px;
+}
+
+.driver-stops-list {
+  display: grid;
+  min-height: 0;
+  gap: 5px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0 2px 0 0;
+  list-style: none;
+}
+
+.driver-stop-row {
+  display: grid;
+  min-height: 31px;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: #f5f8f7;
+}
+
+.driver-stop-number {
+  display: grid;
+  width: 21px;
+  height: 21px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e6f2ef;
+  color: #168b78;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.driver-stop-name {
+  overflow: hidden;
+  color: #526773;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.driver-stop-count {
+  color: #2e4654;
+  font-size: 10px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.driver-stop-count small {
+  margin-left: 3px;
+  color: #829197;
+  font-size: 8px;
+  font-weight: 400;
+}
+
+.driver-stops-toggle {
+  display: flex;
+  min-height: 30px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid #e5eeeb;
+  border-radius: 6px;
+  background: #fff;
+  color: #168b78;
+  cursor: pointer;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.driver-stops-toggle:hover {
+  background: #f2f8f6;
+}
+
+.driver-stops-error {
+  color: #a64e43;
+}
+
+.driver-stops-empty {
+  padding: 5px 2px;
+}
+
 .driver-status-heading {
   display: flex;
   align-items: center;
@@ -1232,6 +1357,60 @@ button {
 .driver-trip-note {
   color: #829197;
   font-size: 9px;
+}
+
+.driver-occupancy {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border: 1px solid #e6efec;
+  border-radius: 8px;
+  background: #f5f9f7;
+}
+
+.driver-occupancy-icon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 8px;
+  background: #e3f2ed;
+  color: #168b78;
+}
+
+.driver-occupancy-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.driver-occupancy-copy strong {
+  color: #435766;
+  font-size: 9px;
+}
+
+.driver-occupancy-copy small {
+  color: #829197;
+  font-size: 8px;
+}
+
+.driver-occupancy-value {
+  color: #168b78;
+  font-family: Manrope, sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.driver-occupancy-value small {
+  color: #829197;
+  font-size: 10px;
+  font-weight: 600;
 }
 
 .driver-vehicle-icon,
@@ -1262,10 +1441,6 @@ button {
   cursor: pointer;
   font-size: 11px;
   font-weight: 600;
-}
-
-.driver-trip-button.is-active {
-  background: #b94d43;
 }
 
 .driver-trip-button:disabled,

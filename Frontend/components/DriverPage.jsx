@@ -1,9 +1,24 @@
-import { useEffect, useRef, useState } from "react";
-import { Clock3, LogOut, Play, Square, TrainFront } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  ChevronDown,
+  ChevronUp,
+  Clock3,
+  LogOut,
+  Play,
+  TrainFront,
+  Users,
+} from "lucide-react";
 import * as driverApi from "../api/driver.js";
 import TramMap from "./TramMap.jsx";
 import { useDriverAuth } from "../hooks/useDriverAuth.js";
 import { useTramData } from "../hooks/useTramData.js";
+import { useWaitingStops } from "../hooks/useWaitingStops.js";
+import {
+  createRouteProfile,
+  demoTramSpeedMetersPerSecond,
+  getDemoPassengerCount,
+  getUpcomingRouteStops,
+} from "../utils/demoTrams.js";
 
 function withReceivedAt(trip) {
   return trip ? { ...trip, receivedAt: performance.now() } : null;
@@ -19,10 +34,60 @@ export default function DriverPage() {
   const [loginError, setLoginError] = useState("");
   const [username, setUsername] = useState("Driver1");
   const [password, setPassword] = useState("");
+  const [showAllStops, setShowAllStops] = useState(false);
+  const [vehiclePassengerCount, setVehiclePassengerCount] = useState(null);
+  const [tripClock, setTripClock] = useState(0);
   const mapRef = useRef(null);
   const loggedTripErrorRef = useRef("");
+  const occupancyStopRef = useRef(null);
   const activeRoute = routes[0];
   const driverId = auth.driver?.id;
+  const routeProfile = useMemo(
+    () => createRouteProfile(activeRoute?.path),
+    [activeRoute?.path],
+  );
+  const {
+    waitingCounts,
+    isLoading: isWaitingCountsLoading,
+    error: waitingCountsError,
+  } = useWaitingStops(null);
+  const upcomingStops = useMemo(() => {
+    const elapsedSeconds = trip
+      ? trip.elapsedSeconds +
+        Math.max(0, (performance.now() - trip.receivedAt) / 1000)
+      : 0;
+    return getUpcomingRouteStops(
+      routeProfile,
+      activeRoute?.stops ?? [],
+      elapsedSeconds * demoTramSpeedMetersPerSecond,
+    );
+  }, [activeRoute?.stops, routeProfile, trip, tripClock]);
+  const nextStopNumber = upcomingStops[0]?.number ?? null;
+  const visibleStops = showAllStops ? upcomingStops : upcomingStops.slice(0, 5);
+
+  useEffect(() => {
+    if (!trip) return undefined;
+    const intervalId = window.setInterval(
+      () => setTripClock((clock) => clock + 1),
+      1000,
+    );
+    return () => window.clearInterval(intervalId);
+  }, [trip?.startedAt]);
+
+  useEffect(() => {
+    if (!trip) {
+      occupancyStopRef.current = null;
+      setVehiclePassengerCount(null);
+      return;
+    }
+    if (nextStopNumber === null) return;
+
+    const stopKey = `${trip.startedAt ?? trip.receivedAt}:${nextStopNumber}`;
+    if (occupancyStopRef.current === stopKey) return;
+
+    occupancyStopRef.current = stopKey;
+    setVehiclePassengerCount(getDemoPassengerCount());
+  }, [nextStopNumber, trip?.startedAt]);
 
   useEffect(() => {
     if (!driverId) {
@@ -72,13 +137,11 @@ export default function DriverPage() {
     }
   }
 
-  async function handleTripAction() {
+  async function handleStartTrip() {
     setIsTripUpdating(true);
     setTripError("");
     try {
-      const result = trip
-        ? await driverApi.endDriverTrip()
-        : await driverApi.startDriverTrip();
+      const result = await driverApi.startDriverTrip();
       setTrip(withReceivedAt(result.trip));
     } catch (error) {
       setTripError(error.message);
@@ -190,35 +253,96 @@ export default function DriverPage() {
                 </small>
               </span>
             </div>
+            <div className="driver-occupancy">
+              <span className="driver-occupancy-icon"><Users size={16} /></span>
+              <span className="driver-occupancy-copy">
+                <strong>ผู้โดยสารบนรถ (จำลอง)</strong>
+                <small>
+                  {trip ? "สุ่มใหม่เมื่อผ่านแต่ละป้าย" : "เริ่มจำลองเมื่อเริ่มเดินทาง"}
+                </small>
+              </span>
+              <strong className="driver-occupancy-value">
+                {trip ? vehiclePassengerCount ?? "—" : 0}
+                <small> / 20</small>
+              </strong>
+            </div>
             {isTripLoading && <small>กำลังตรวจสอบสถานะเที่ยวรถ...</small>}
             {(routeError || tripError) && (
               <small className="driver-error" role="alert">
                 {tripError || routeError}
               </small>
             )}
-            <button
-              className={`driver-trip-button ${trip ? "is-active" : ""}`}
-              onClick={handleTripAction}
-              disabled={
-                isTripLoading ||
-                isTripUpdating ||
-                isRouteLoading ||
-                !activeRoute
-              }
-              type="button"
-            >
-              {trip ? <Square size={16} /> : <Play size={16} />}
-              {isTripUpdating
-                ? "กำลังบันทึก..."
-                : trip
-                  ? "จบการเดินทาง"
-                  : "เริ่มเดินทาง"}
-            </button>
+            {!trip && (
+              <button
+                className="driver-trip-button"
+                onClick={handleStartTrip}
+                disabled={
+                  isTripLoading ||
+                  isTripUpdating ||
+                  isRouteLoading ||
+                  !activeRoute
+                }
+                type="button"
+              >
+                <Play size={16} />
+                {isTripUpdating ? "กำลังบันทึก..." : "เริ่มเดินทาง"}
+              </button>
+            )}
             {trip && (
               <small className="driver-trip-note">
                 <Clock3 size={13} />
-                ตำแหน่งจำลองจะเคลื่อนที่ต่อจนกดจบการเดินทาง
+                ตำแหน่งจำลองจะเคลื่อนที่ต่อจนออกจากระบบ
               </small>
+            )}
+          </section>
+          <section
+            className="driver-stops-panel"
+            aria-label="จำนวนผู้แจ้งรอที่ป้ายด้านหน้า"
+          >
+            <header className="driver-stops-heading">
+              <span>
+                <strong>ผู้แจ้งรอตามป้ายด้านหน้า</strong>
+                <small>สมาชิกแจ้งเอง · ไม่ใช่จำนวนผู้โดยสารทั้งหมด</small>
+              </span>
+              <Users size={17} aria-hidden="true" />
+            </header>
+            {waitingCountsError && (
+              <small className="driver-stops-error" role="alert">
+                {waitingCountsError}
+              </small>
+            )}
+            {visibleStops.length > 0 ? (
+              <ol className="driver-stops-list">
+                {visibleStops.map((stop) => (
+                  <li className="driver-stop-row" key={stop.number}>
+                    <span className="driver-stop-number">{stop.number}</span>
+                    <span className="driver-stop-name">{stop.name}</span>
+                    <strong className="driver-stop-count">
+                      {isWaitingCountsLoading
+                        ? "—"
+                        : waitingCounts[stop.number] ?? 0}
+                      <small>คน</small>
+                    </strong>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <small className="driver-stops-empty">
+                {isRouteLoading ? "กำลังโหลดป้าย..." : "ไม่มีป้ายด้านหน้า"}
+              </small>
+            )}
+            {upcomingStops.length > 5 && (
+              <button
+                className="driver-stops-toggle"
+                type="button"
+                aria-expanded={showAllStops}
+                onClick={() => setShowAllStops((current) => !current)}
+              >
+                {showAllStops ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                {showAllStops
+                  ? "ย่อรายการ"
+                  : `ดูป้ายด้านหน้าทั้งหมด (${upcomingStops.length})`}
+              </button>
             )}
           </section>
           {isRouteLoading && (

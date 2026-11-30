@@ -154,6 +154,43 @@ export function getBearingAtDistance(profile, distance) {
   return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
 }
 
+export function getUpcomingRouteStops(profile, stops, distance) {
+  if (
+    !profile?.segments.length ||
+    !Array.isArray(stops) ||
+    !Number.isFinite(distance)
+  ) {
+    return [];
+  }
+
+  const currentDistance =
+    ((distance % profile.totalLength) + profile.totalLength) %
+    profile.totalLength;
+
+  return stops
+    .map((stop) => {
+      const stopDistance = getDistanceAlongRoute(profile, stop.position);
+      if (stopDistance === null) return null;
+
+      const distanceAhead =
+        ((stopDistance - currentDistance) % profile.totalLength +
+          profile.totalLength) %
+        profile.totalLength;
+      if (distanceAhead < 1) return null;
+      return { ...stop, distanceAhead };
+    })
+    .filter(Boolean)
+    .sort(
+      (first, second) =>
+        first.distanceAhead - second.distanceAhead ||
+        (first.order ?? first.number) - (second.order ?? second.number),
+    );
+}
+
+export function getDemoPassengerCount(random = Math.random) {
+  return Math.floor(random() * 21);
+}
+
 export function getDemoTramPositions(profile, elapsedSeconds) {
   if (!profile || !Number.isFinite(elapsedSeconds)) return [];
 

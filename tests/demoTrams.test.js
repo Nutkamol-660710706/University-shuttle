@@ -1,14 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { route as campusRoute } from "../Frontend/data.js";
 import {
   createRouteProfile,
   demoTramCount,
   getBearingAtDistance,
+  getDemoPassengerCount,
   getDemoTravelTimeBetweenStops,
   getMockTramDensities,
   getNextDemoTramArrival,
   getDemoTramPositions,
   getPositionAtDistance,
+  getUpcomingRouteStops,
 } from "../Frontend/utils/demoTrams.js";
 
 const loop = [
@@ -66,6 +69,36 @@ test("calculates the vehicle heading along the demo route", () => {
       0.1,
   );
   assert.equal(getBearingAtDistance(null, 0), 0);
+});
+
+test("orders upcoming stops by distance ahead and wraps around the loop", () => {
+  const profile = createRouteProfile(loop);
+  const stops = [0, 10, 20, 30].map((distance, index) => ({
+    number: index + 1,
+    position: getPositionAtDistance(profile, distance),
+  }));
+
+  assert.deepEqual(
+    getUpcomingRouteStops(profile, stops, 15).map(({ number }) => number),
+    [3, 4, 1, 2],
+  );
+  assert.deepEqual(getUpcomingRouteStops(null, stops, 15), []);
+});
+
+test("lists the five campus stops ahead in route order", () => {
+  const profile = createRouteProfile(campusRoute.path);
+  const upcoming = getUpcomingRouteStops(profile, campusRoute.stops, 0);
+
+  assert.deepEqual(
+    upcoming.slice(0, 5).map(({ number }) => number),
+    [2, 3, 4, 5, 6],
+  );
+  assert.equal(upcoming.length, campusRoute.stops.length - 1);
+});
+
+test("simulates a passenger count between zero and twenty", () => {
+  assert.equal(getDemoPassengerCount(() => 0), 0);
+  assert.equal(getDemoPassengerCount(() => 0.999999), 20);
 });
 
 test("estimates the next demo tram arrival at a stop along the route", () => {
