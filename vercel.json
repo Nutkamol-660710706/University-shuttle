@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/driver",
-      "destination": "/"
+      "destination": "/index.html"
     }
   ]
 }
