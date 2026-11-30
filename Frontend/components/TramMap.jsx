@@ -11,10 +11,12 @@ import {
   useMap,
 } from "react-leaflet";
 import L from "leaflet";
+import "@tomickigrzegorz/leaflet-rotate";
 import {
   createRouteProfile,
   demoTramSpeedMetersPerSecond,
   demoPassengerDensityLabels,
+  getBearingAtDistance,
   getDemoTramPositions,
   getPositionAtDistance,
 } from "../utils/demoTrams.js";
@@ -29,7 +31,7 @@ const demoTramIcons = Array.from({ length: 5 }, (_, index) =>
   }),
 );
 
-function MapControls({ userLocation }) {
+function MapControls({ userLocation, isDriverView }) {
   const map = useMap();
 
   return (
@@ -41,31 +43,47 @@ function MapControls({ userLocation }) {
         −
       </button>
       <span className="map-control-divider" />
-      <button
-        className="map-control locate-control"
-        aria-label="ดูตำแหน่งของฉัน"
-        title="ดูตำแหน่งของฉัน"
-        disabled={!userLocation}
-        onClick={() =>
-          userLocation &&
-          map.flyTo(
-            [userLocation.latitude, userLocation.longitude],
-            Math.max(map.getZoom(), 16),
-            { duration: 0.7 },
-          )
-        }
-      >
-        <Locate size={18} />
-      </button>
-      <button
-        className="map-control locate-control"
-        aria-label="กลับไปยังมหาวิทยาลัยศิลปากร สนามจันทร์"
-        onClick={() => map.flyTo(campusCenter, 16, { duration: 0.7 })}
-      >
-        <LocateFixed size={18} />
-      </button>
+      {!isDriverView && (
+        <>
+          <button
+            className="map-control locate-control"
+            aria-label="ดูตำแหน่งของฉัน"
+            title="ดูตำแหน่งของฉัน"
+            disabled={!userLocation}
+            onClick={() =>
+              userLocation &&
+              map.flyTo(
+                [userLocation.latitude, userLocation.longitude],
+                Math.max(map.getZoom(), 16),
+                { duration: 0.7 },
+              )
+            }
+          >
+            <Locate size={18} />
+          </button>
+          <button
+            className="map-control locate-control"
+            aria-label="กลับไปยังมหาวิทยาลัยศิลปากร สนามจันทร์"
+            onClick={() => map.flyTo(campusCenter, 16, { duration: 0.7 })}
+          >
+            <LocateFixed size={18} />
+          </button>
+        </>
+      )}
     </div>
   );
+}
+
+function FollowDriverVehicle({ position, heading }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (!position) return;
+    map.setView(position, map.getZoom(), { animate: false });
+    map.setHeading(heading);
+  }, [heading, map, position?.[0], position?.[1]]);
+
+  return null;
 }
 
 function FitStopsBounds({ stops }) {
@@ -146,19 +164,25 @@ export default function TramMap({
     ? activeDriverTrip.elapsedSeconds +
       Math.max(0, (performance.now() - activeDriverTrip.receivedAt) / 1000)
     : 0;
+  const activeTripDistanceMeters =
+    activeTripElapsedSeconds * demoTramSpeedMetersPerSecond;
   const activeTripPosition = activeDriverTrip
     ? getPositionAtDistance(
         routeProfile,
-        activeTripElapsedSeconds * demoTramSpeedMetersPerSecond,
+        activeTripDistanceMeters,
       )
     : null;
+  const driverVehiclePosition =
+    activeTripPosition ?? getPositionAtDistance(routeProfile, 0);
+  const driverVehicleHeading = getBearingAtDistance(
+    routeProfile,
+    activeTripDistanceMeters,
+  );
   const visibleTrams = isDriverView
     ? [
         {
           id: 1,
-          position:
-            activeTripPosition ??
-            getPositionAtDistance(routeProfile, 0),
+          position: driverVehiclePosition,
         },
       ]
     : demoTrams.map((tram) =>
@@ -193,6 +217,12 @@ export default function TramMap({
         minZoom={13}
         maxZoom={19}
         zoomControl={false}
+        rotate={isDriverView}
+        rotateControl={false}
+        dragRotate={false}
+        shiftKeyRotate={false}
+        touchRotate={false}
+        dragging={!isDriverView}
         scrollWheelZoom
         className="tracking-map"
       >
@@ -206,7 +236,13 @@ export default function TramMap({
             pathOptions={{ color: route.color, opacity: 0.8, weight: 5 }}
           />
         )}
-        <FitStopsBounds stops={stops} />
+        {!isDriverView && <FitStopsBounds stops={stops} />}
+        {isDriverView && (
+          <FollowDriverVehicle
+            position={driverVehiclePosition}
+            heading={driverVehicleHeading}
+          />
+        )}
         <FocusSelectedStop
           stops={stops}
           selectedStopNumber={selectedStopNumber}
@@ -303,7 +339,10 @@ export default function TramMap({
           userLocation={userLocation}
           isLocationTracking={isLocationTracking}
         />
-        <MapControls userLocation={userLocation} />
+        <MapControls
+          userLocation={userLocation}
+          isDriverView={isDriverView}
+        />
       </MapContainer>
       <div className="map-caption">
         <span className="map-live-dot" />

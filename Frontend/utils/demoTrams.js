@@ -138,6 +138,22 @@ export function getPositionAtDistance(profile, distance) {
   return [...profile.segments[0].start];
 }
 
+export function getBearingAtDistance(profile, distance) {
+  const start = getPositionAtDistance(profile, distance);
+  const end = getPositionAtDistance(profile, distance + 1);
+  if (!start || !end) return 0;
+
+  const radians = (degrees) => (degrees * Math.PI) / 180;
+  const latitude1 = radians(start[0]);
+  const latitude2 = radians(end[0]);
+  const longitudeDelta = radians(end[1] - start[1]);
+  const y = Math.sin(longitudeDelta) * Math.cos(latitude2);
+  const x =
+    Math.cos(latitude1) * Math.sin(latitude2) -
+    Math.sin(latitude1) * Math.cos(latitude2) * Math.cos(longitudeDelta);
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+
 export function getDemoTramPositions(profile, elapsedSeconds) {
   if (!profile || !Number.isFinite(elapsedSeconds)) return [];
 

@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   createRouteProfile,
   demoTramCount,
+  getBearingAtDistance,
   getDemoTravelTimeBetweenStops,
   getMockTramDensities,
   getNextDemoTramArrival,
@@ -54,6 +55,17 @@ test("moves demo trams along the route and wraps at the loop end", () => {
     getPositionAtDistance(profile, -10),
     getPositionAtDistance(profile, profile.totalLength - 10),
   );
+});
+
+test("calculates the vehicle heading along the demo route", () => {
+  const profile = createRouteProfile(loop);
+
+  assert.ok(Math.abs(getBearingAtDistance(profile, 0) - 90) < 0.1);
+  assert.ok(
+    Math.abs(getBearingAtDistance(profile, profile.segments[0].length) - 0) <
+      0.1,
+  );
+  assert.equal(getBearingAtDistance(null, 0), 0);
 });
 
 test("estimates the next demo tram arrival at a stop along the route", () => {
