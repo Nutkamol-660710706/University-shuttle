@@ -1413,6 +1413,40 @@ button {
   font-weight: 600;
 }
 
+.driver-departure-advice {
+  display: grid;
+  gap: 3px;
+  padding: 8px 10px;
+  border: 1px solid;
+  border-radius: 8px;
+}
+
+.driver-departure-advice strong {
+  font-size: 10px;
+}
+
+.driver-departure-advice small {
+  font-size: 8px;
+}
+
+.driver-departure-advice.is-ready {
+  border-color: #b8e4d7;
+  background: #eff8f3;
+  color: #19775f;
+}
+
+.driver-departure-advice.is-waiting {
+  border-color: #f0dfb8;
+  background: #fffbf1;
+  color: #916615;
+}
+
+.driver-departure-advice.is-pending {
+  border-color: #e4ebea;
+  background: #f6f8f7;
+  color: #647781;
+}
+
 .driver-vehicle-icon,
 .driver-login-icon {
   display: grid;

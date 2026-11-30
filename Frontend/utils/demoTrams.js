@@ -191,6 +191,19 @@ export function getDemoPassengerCount(random = Math.random) {
   return Math.floor(random() * 21);
 }
 
+export function getDepartureAdvice(passengerCount, upcomingStops, waitingCounts) {
+  const waitingCount = upcomingStops
+    .slice(0, 5)
+    .reduce((total, stop) => total + (waitingCounts[stop.number] ?? 0), 0);
+  const totalCount = passengerCount + waitingCount;
+
+  return {
+    waitingCount,
+    totalCount,
+    shouldDepart: totalCount > 10,
+  };
+}
+
 export function getDemoTramPositions(profile, elapsedSeconds) {
   if (!profile || !Number.isFinite(elapsedSeconds)) return [];
 

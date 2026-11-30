@@ -6,6 +6,7 @@ import {
   demoTramCount,
   getBearingAtDistance,
   getDemoPassengerCount,
+  getDepartureAdvice,
   getDemoTravelTimeBetweenStops,
   getMockTramDensities,
   getNextDemoTramArrival,
@@ -99,6 +100,31 @@ test("lists the five campus stops ahead in route order", () => {
 test("simulates a passenger count between zero and twenty", () => {
   assert.equal(getDemoPassengerCount(() => 0), 0);
   assert.equal(getDemoPassengerCount(() => 0.999999), 20);
+});
+
+test("recommends departure only when onboard and next-five-stop counts exceed ten", () => {
+  const upcomingStops = Array.from({ length: 6 }, (_, index) => ({
+    number: index + 1,
+  }));
+  const waitingCounts = {
+    1: 2,
+    2: 2,
+    3: 2,
+    4: 2,
+    5: 2,
+    6: 100,
+  };
+
+  assert.deepEqual(getDepartureAdvice(1, upcomingStops, waitingCounts), {
+    waitingCount: 10,
+    totalCount: 11,
+    shouldDepart: true,
+  });
+  assert.deepEqual(getDepartureAdvice(0, upcomingStops, waitingCounts), {
+    waitingCount: 10,
+    totalCount: 10,
+    shouldDepart: false,
+  });
 });
 
 test("estimates the next demo tram arrival at a stop along the route", () => {

@@ -17,6 +17,7 @@ import {
   createRouteProfile,
   demoTramSpeedMetersPerSecond,
   getDemoPassengerCount,
+  getDepartureAdvice,
   getUpcomingRouteStops,
 } from "../utils/demoTrams.js";
 
@@ -64,6 +65,22 @@ export default function DriverPage() {
   }, [activeRoute?.stops, routeProfile, trip, tripClock]);
   const nextStopNumber = upcomingStops[0]?.number ?? null;
   const visibleStops = showAllStops ? upcomingStops : upcomingStops.slice(0, 5);
+  const departureAdvice = useMemo(
+    () =>
+      getDepartureAdvice(
+        vehiclePassengerCount ?? 0,
+        upcomingStops,
+        waitingCounts,
+      ),
+    [upcomingStops, vehiclePassengerCount, waitingCounts],
+  );
+  const isDepartureAdviceReady =
+    !isTripLoading &&
+    !isRouteLoading &&
+    !isWaitingCountsLoading &&
+    !waitingCountsError &&
+    vehiclePassengerCount !== null &&
+    upcomingStops.length > 0;
 
   useEffect(() => {
     if (!trip) return undefined;
@@ -77,7 +94,7 @@ export default function DriverPage() {
   useEffect(() => {
     if (!trip) {
       occupancyStopRef.current = null;
-      setVehiclePassengerCount(null);
+      setVehiclePassengerCount((count) => count ?? getDemoPassengerCount());
       return;
     }
     if (nextStopNumber === null) return;
@@ -258,14 +275,54 @@ export default function DriverPage() {
               <span className="driver-occupancy-copy">
                 <strong>ผู้โดยสารบนรถ (จำลอง)</strong>
                 <small>
-                  {trip ? "สุ่มใหม่เมื่อผ่านแต่ละป้าย" : "เริ่มจำลองเมื่อเริ่มเดินทาง"}
+                  {trip
+                    ? "สุ่มใหม่เมื่อผ่านแต่ละป้าย"
+                    : "จำลองจำนวนก่อนออกรถ"}
                 </small>
               </span>
               <strong className="driver-occupancy-value">
-                {trip ? vehiclePassengerCount ?? "—" : 0}
+                {vehiclePassengerCount ?? "—"}
                 <small> / 20</small>
               </strong>
             </div>
+            {!trip && !isTripLoading && (
+              <div
+                className={`driver-departure-advice ${
+                  isDepartureAdviceReady
+                    ? departureAdvice.shouldDepart
+                      ? "is-ready"
+                      : "is-waiting"
+                    : "is-pending"
+                }`}
+                role="status"
+              >
+                {isDepartureAdviceReady ? (
+                  <>
+                    <strong>
+                      {departureAdvice.shouldDepart
+                        ? "แนะนำให้ออกรถได้เลย"
+                        : "แนะนำให้รอผู้โดยสารเพิ่ม"}
+                    </strong>
+                    <small>
+                      รวม {departureAdvice.totalCount} คน: บนรถ{" "}
+                      {vehiclePassengerCount} + รอ 5 ป้าย{" "}
+                      {departureAdvice.waitingCount}
+                    </small>
+                  </>
+                ) : (
+                  <>
+                    <strong>
+                      {waitingCountsError || routeError
+                        ? "ยังคำนวณคำแนะนำไม่ได้"
+                        : "กำลังคำนวณคำแนะนำ..."}
+                    </strong>
+                    <small>
+                      ต้องโหลดข้อมูลผู้รอและเส้นทางให้ครบก่อน
+                    </small>
+                  </>
+                )}
+              </div>
+            )}
             {isTripLoading && <small>กำลังตรวจสอบสถานะเที่ยวรถ...</small>}
             {(routeError || tripError) && (
               <small className="driver-error" role="alert">
