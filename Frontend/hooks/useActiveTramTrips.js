@@ -4,6 +4,7 @@ import { getActiveTramTrips } from "../api/tram.js";
 export function useActiveTramTrips() {
   const [trips, setTrips] = useState([]);
   const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
   const loggedErrorRef = useRef("");
 
   useEffect(() => {
@@ -16,6 +17,7 @@ export function useActiveTramTrips() {
         const receivedAt = performance.now();
         setTrips(activeTrips.map((trip) => ({ ...trip, receivedAt })));
         setError("");
+        setIsLoading(false);
         loggedErrorRef.current = "";
       } catch (loadError) {
         if (!active) return;
@@ -24,6 +26,7 @@ export function useActiveTramTrips() {
           loggedErrorRef.current = loadError.message;
         }
         setError(loadError.message);
+        setIsLoading(false);
       }
     }
 
@@ -35,5 +38,5 @@ export function useActiveTramTrips() {
     };
   }, []);
 
-  return { trips, error };
+  return { trips, error, isLoading };
 }

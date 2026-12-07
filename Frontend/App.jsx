@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import AuthDialog from "./components/auth/AuthDialog.jsx";
 import MapWorkspace from "./components/MapWorkspace.jsx";
+import PublicDisplay from "./components/PublicDisplay.jsx";
 import StopSidebar from "./components/StopSidebar.jsx";
 import DriverPage from "./components/DriverPage.jsx";
 import { useAuth } from "./hooks/useAuth.js";
@@ -25,7 +26,11 @@ function App() {
 
 function PassengerApp() {
   const { stops, routes, isLoading, error, reload } = useTramData();
-  const { trips: activeTramTrips, error: activeTripError } = useActiveTramTrips();
+  const {
+    trips: activeTramTrips,
+    error: activeTripError,
+    isLoading: isTripsLoading,
+  } = useActiveTramTrips();
   const auth = useAuth();
   const userLocation = useUserLocation(auth.user?.id);
   const waiting = useWaitingStops(auth.user?.id);
@@ -97,6 +102,31 @@ function PassengerApp() {
     } else {
       userLocation.startTracking();
     }
+  }
+
+  if (!auth.user) {
+    return (
+      <>
+        <PublicDisplay
+          stops={stops}
+          routes={routes}
+          isLoading={isLoading}
+          error={error}
+          activeTramTrips={activeTramTrips}
+          activeTripError={activeTripError}
+          isTripsLoading={isTripsLoading}
+          isAuthLoading={auth.isLoading}
+          onSignIn={() => setAuthMode("login")}
+        />
+        {authMode && (
+          <AuthDialog
+            initialMode={authMode}
+            auth={auth}
+            onClose={() => setAuthMode(null)}
+          />
+        )}
+      </>
+    );
   }
 
   async function handleToggleWaiting(stopNumber) {

@@ -86,16 +86,20 @@ function FollowDriverVehicle({ position, heading }) {
   return null;
 }
 
-function FitStopsBounds({ stops }) {
+function FitStopsBounds({ stops, routePath, includeRoute }) {
   const map = useMap();
 
   useEffect(() => {
     if (stops.length === 0) return;
+    const positions = [
+      ...stops.map((stop) => stop.position),
+      ...(includeRoute ? routePath ?? [] : []),
+    ];
     map.fitBounds(
-      L.latLngBounds(stops.map((stop) => stop.position)),
+      L.latLngBounds(positions),
       { padding: [55, 55], maxZoom: 16 },
     );
-  }, [map, stops]);
+  }, [includeRoute, map, routePath, stops]);
 
   return null;
 }
@@ -150,6 +154,7 @@ export default function TramMap({
   tramDensities,
   activeDriverTrip,
   isDriverView = false,
+  isPublicView = false,
 }) {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const routeProfile = useMemo(
@@ -222,21 +227,30 @@ export default function TramMap({
         dragRotate={false}
         shiftKeyRotate={false}
         touchRotate={false}
-        dragging={!isDriverView}
-        scrollWheelZoom
+        dragging={!isDriverView && !isPublicView}
+        scrollWheelZoom={!isPublicView}
+        doubleClickZoom={!isPublicView}
+        touchZoom={!isPublicView}
+        keyboard={!isPublicView}
         className="tracking-map"
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-        {isDriverView && route?.path?.length > 1 && (
+        {(isDriverView || isPublicView) && route?.path?.length > 1 && (
           <Polyline
             positions={route.path}
             pathOptions={{ color: route.color, opacity: 0.8, weight: 5 }}
           />
         )}
-        {!isDriverView && <FitStopsBounds stops={stops} />}
+        {!isDriverView && (
+          <FitStopsBounds
+            stops={stops}
+            routePath={route?.path}
+            includeRoute={isPublicView}
+          />
+        )}
         {isDriverView && (
           <FollowDriverVehicle
             position={driverVehiclePosition}
@@ -251,19 +265,27 @@ export default function TramMap({
           <Marker
             key={stop.number}
             position={stop.position}
+            interactive={!isPublicView}
+            keyboard={!isPublicView}
             icon={L.divIcon({
               className: "stop-marker-wrap",
               html: `<span class="stop-marker stop-marker-number ${selectedStopNumber === stop.number ? "is-selected" : ""}"><span>${stop.number}</span></span>`,
               iconSize: [27, 27],
               iconAnchor: [13, 13],
             })}
-            eventHandlers={{ click: () => onSelectStop(stop.number) }}
+            eventHandlers={
+              isPublicView
+                ? undefined
+                : { click: () => onSelectStop(stop.number) }
+            }
             title={`จุด ${stop.number}: ${stop.name}`}
             zIndexOffset={selectedStopNumber === stop.number ? 1000 : 0}
           >
-            <Popup className="stop-popup">
-              <strong>จุด {stop.number}: {stop.name}</strong>
-            </Popup>
+            {!isPublicView && (
+              <Popup className="stop-popup">
+                <strong>จุด {stop.number}: {stop.name}</strong>
+              </Popup>
+            )}
           </Marker>
         ))}
         {visibleTrams.filter((tram) => tram.position).map((tram) => {
@@ -272,31 +294,37 @@ export default function TramMap({
             <Marker
               key={tram.id}
               position={tram.position}
+              interactive={!isPublicView}
+              keyboard={!isPublicView}
               icon={demoTramIcons[tram.id - 1]}
               title={
                 isDriverView
                   ? `รถหมายเลข ${tram.id} · รถที่คุณขับ`
-                  : `รถ Demo ${tram.id} · กดเพื่อดูความหนาแน่น`
+                  : isPublicView
+                    ? `รถ Demo ${tram.id} · ตำแหน่งจำลอง`
+                    : `รถ Demo ${tram.id} · กดเพื่อดูความหนาแน่น`
               }
               zIndexOffset={700}
             >
-              <Popup className="tram-density-popup">
-                {isDriverView ? (
-                  <>
-                    <strong>รถหมายเลข {tram.id}</strong>
-                    <span>{activeDriverTrip ? "กำลังเดินทาง" : "พร้อมเริ่มเดินทาง"}</span>
-                  </>
-                ) : (
-                  <>
-                    <strong>รถราง Demo {tram.id}</strong>
-                    <span>ความหนาแน่นผู้โดยสาร</span>
-                    <strong className={`tram-density-badge density-${density}`}>
-                      {demoPassengerDensityLabels[density]}
-                    </strong>
-                    <small>ข้อมูลจำลองแบบสุ่ม ไม่ใช่จำนวนจริง</small>
-                  </>
-                )}
-              </Popup>
+              {!isPublicView && (
+                <Popup className="tram-density-popup">
+                  {isDriverView ? (
+                    <>
+                      <strong>รถหมายเลข {tram.id}</strong>
+                      <span>{activeDriverTrip ? "กำลังเดินทาง" : "พร้อมเริ่มเดินทาง"}</span>
+                    </>
+                  ) : (
+                    <>
+                      <strong>รถราง Demo {tram.id}</strong>
+                      <span>ความหนาแน่นผู้โดยสาร</span>
+                      <strong className={`tram-density-badge density-${density}`}>
+                        {demoPassengerDensityLabels[density]}
+                      </strong>
+                      <small>ข้อมูลจำลองแบบสุ่ม ไม่ใช่จำนวนจริง</small>
+                    </>
+                  )}
+                </Popup>
+              )}
             </Marker>
           );
         })}
@@ -339,16 +367,20 @@ export default function TramMap({
           userLocation={userLocation}
           isLocationTracking={isLocationTracking}
         />
-        <MapControls
-          userLocation={userLocation}
-          isDriverView={isDriverView}
-        />
+        {!isPublicView && (
+          <MapControls
+            userLocation={userLocation}
+            isDriverView={isDriverView}
+          />
+        )}
       </MapContainer>
       <div className="map-caption">
         <span className="map-live-dot" />
         {isDriverView
           ? "หน้าจอจำลองการเดินทาง · รถหมายเลข 1"
-          : "แผนที่มหาวิทยาลัยศิลปากร วิทยาเขตพระราชวังสนามจันทร์"}
+          : isPublicView
+            ? "แผนที่เส้นทาง · ตำแหน่งรถ Demo"
+            : "แผนที่มหาวิทยาลัยศิลปากร วิทยาเขตพระราชวังสนามจันทร์"}
       </div>
     </div>
   );
