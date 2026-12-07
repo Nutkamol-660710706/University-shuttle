@@ -86,7 +86,7 @@ function FollowDriverVehicle({ position, heading }) {
   return null;
 }
 
-function FitStopsBounds({ stops, routePath, includeRoute }) {
+function FitStopsBounds({ stops, routePath, includeRoute, heading }) {
   const map = useMap();
 
   useEffect(() => {
@@ -95,11 +95,12 @@ function FitStopsBounds({ stops, routePath, includeRoute }) {
       ...stops.map((stop) => stop.position),
       ...(includeRoute ? routePath ?? [] : []),
     ];
+    if (heading !== null) map.setHeading(heading);
     map.fitBounds(
       L.latLngBounds(positions),
-      { padding: [55, 55], maxZoom: 16 },
+      { padding: [30, 30], maxZoom: 17 },
     );
-  }, [includeRoute, map, routePath, stops]);
+  }, [heading, includeRoute, map, routePath, stops]);
 
   return null;
 }
@@ -222,7 +223,7 @@ export default function TramMap({
         minZoom={13}
         maxZoom={19}
         zoomControl={false}
-        rotate={isDriverView}
+        rotate={isDriverView || isPublicView}
         rotateControl={false}
         dragRotate={false}
         shiftKeyRotate={false}
@@ -249,6 +250,7 @@ export default function TramMap({
             stops={stops}
             routePath={route?.path}
             includeRoute={isPublicView}
+            heading={isPublicView ? 90 : null}
           />
         )}
         {isDriverView && (

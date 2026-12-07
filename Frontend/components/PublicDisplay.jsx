@@ -45,7 +45,6 @@ export default function PublicDisplay({
   error,
   activeTramTrips,
   activeTripError,
-  isTripsLoading,
   isAuthLoading,
   onSignIn,
 }) {
@@ -202,12 +201,12 @@ export default function PublicDisplay({
         <article className="public-summary-card public-summary-service">
           <span className="public-summary-icon"><Users size={19} /></span>
           <span className="public-summary-copy">
-            <small>รถที่กำลังให้บริการ</small>
+            <small>รถที่กำลังให้บริการ (รวม Demo)</small>
             <strong>
-              {activeTripError || isTripsLoading ? "—" : activeTramTrips.length}
+              {isLoading || error || !routeProfile ? "—" : displayVehicles.length}
               <span> คัน</span>
             </strong>
-            <small>เที่ยวรถ Active · ไม่รวมรถ Demo</small>
+            <small>นับรถที่วิ่งบนเส้นทางจำลอง</small>
           </span>
         </article>
       </section>
@@ -216,7 +215,7 @@ export default function PublicDisplay({
         <div className="public-section-heading">
           <div>
             <strong>แผนที่รถรับส่ง</strong>
-            <small>เส้นทาง จุดจอด และตำแหน่งรถจำลอง</small>
+            <small>แสดงครบทุกป้าย · หมุนเฉพาะแผนที่ให้อยู่แนวนอน</small>
           </div>
           <span className="public-map-legend">
             <span className="public-legend-stop" /> ป้าย

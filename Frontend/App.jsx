@@ -26,11 +26,8 @@ function App() {
 
 function PassengerApp() {
   const { stops, routes, isLoading, error, reload } = useTramData();
-  const {
-    trips: activeTramTrips,
-    error: activeTripError,
-    isLoading: isTripsLoading,
-  } = useActiveTramTrips();
+  const { trips: activeTramTrips, error: activeTripError } =
+    useActiveTramTrips();
   const auth = useAuth();
   const userLocation = useUserLocation(auth.user?.id);
   const waiting = useWaitingStops(auth.user?.id);
@@ -114,7 +111,6 @@ function PassengerApp() {
           error={error}
           activeTramTrips={activeTramTrips}
           activeTripError={activeTripError}
-          isTripsLoading={isTripsLoading}
           isAuthLoading={auth.isLoading}
           onSignIn={() => setAuthMode("login")}
         />
