@@ -6,7 +6,7 @@ import {
   saveMyWaitingStop,
 } from "../api/waiting.js";
 
-export function useWaitingStops(userId) {
+export function useWaitingStops(userId, refreshInterval = 30_000) {
   const [waitingCounts, setWaitingCounts] = useState({});
   const [waitingStopNumber, setWaitingStopNumber] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -45,12 +45,12 @@ export function useWaitingStops(userId) {
 
     setIsLoading(true);
     loadWaitingData();
-    const intervalId = window.setInterval(loadWaitingData, 30_000);
+    const intervalId = window.setInterval(loadWaitingData, refreshInterval);
     return () => {
       active = false;
       window.clearInterval(intervalId);
     };
-  }, [reloadCount, userId]);
+  }, [refreshInterval, reloadCount, userId]);
 
   const toggleWaitingAtStop = useCallback(
     async (stopNumber) => {

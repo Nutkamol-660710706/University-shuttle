@@ -51,7 +51,7 @@ export default function DriverPage() {
     waitingCounts,
     isLoading: isWaitingCountsLoading,
     error: waitingCountsError,
-  } = useWaitingStops(null);
+  } = useWaitingStops(null, 5_000);
   const upcomingStops = useMemo(() => {
     const elapsedSeconds = trip
       ? trip.elapsedSeconds +
@@ -76,8 +76,10 @@ export default function DriverPage() {
   );
   const isDepartureAdviceReady =
     !isTripLoading &&
+    !tripError &&
     !isRouteLoading &&
     !isWaitingCountsLoading &&
+    !routeError &&
     !waitingCountsError &&
     vehiclePassengerCount !== null &&
     upcomingStops.length > 0;
@@ -285,44 +287,49 @@ export default function DriverPage() {
                 <small> / 20</small>
               </strong>
             </div>
-            {!trip && !isTripLoading && (
-              <div
-                className={`driver-departure-advice ${
-                  isDepartureAdviceReady
+            <div
+              className={`driver-departure-advice ${
+                trip
+                  ? "is-traveling"
+                  : isDepartureAdviceReady
                     ? departureAdvice.shouldDepart
                       ? "is-ready"
                       : "is-waiting"
                     : "is-pending"
-                }`}
-                role="status"
-              >
-                {isDepartureAdviceReady ? (
-                  <>
-                    <strong>
-                      {departureAdvice.shouldDepart
-                        ? "แนะนำให้ออกรถได้เลย"
-                        : "แนะนำให้รอผู้โดยสารเพิ่ม"}
-                    </strong>
-                    <small>
-                      รวม {departureAdvice.totalCount} คน: บนรถ{" "}
-                      {vehiclePassengerCount} + รอ 5 ป้าย{" "}
-                      {departureAdvice.waitingCount}
-                    </small>
-                  </>
-                ) : (
-                  <>
-                    <strong>
-                      {waitingCountsError || routeError
-                        ? "ยังคำนวณคำแนะนำไม่ได้"
-                        : "กำลังคำนวณคำแนะนำ..."}
-                    </strong>
-                    <small>
-                      ต้องโหลดข้อมูลผู้รอและเส้นทางให้ครบก่อน
-                    </small>
-                  </>
-                )}
-              </div>
-            )}
+              }`}
+              role="status"
+              aria-live="polite"
+            >
+              {trip ? (
+                <>
+                  <strong>กำลังเดินทาง</strong>
+                  <small>รถเริ่มเที่ยวแล้ว คำแนะนำออกรถจะแสดงก่อนเริ่มเที่ยว</small>
+                </>
+              ) : tripError || waitingCountsError || routeError ? (
+                <>
+                  <strong>ยังคำนวณคำแนะนำไม่ได้</strong>
+                  <small>{tripError || waitingCountsError || routeError}</small>
+                </>
+              ) : isDepartureAdviceReady ? (
+                <>
+                  <strong>
+                    {departureAdvice.shouldDepart
+                      ? "แนะนำให้ออกรถได้เลย"
+                      : "แนะนำให้รอผู้โดยสารเพิ่ม"}
+                  </strong>
+                  <small>
+                    รวม {departureAdvice.totalCount} คน: บนรถ{" "}
+                    {vehiclePassengerCount} + รอ 5 ป้าย{" "}
+                    {departureAdvice.waitingCount}
+                  </small>
+                </>
+              ) : (
+                <>
+                  <strong>กำลังคำนวณคำแนะนำ...</strong>
+                  <small>กำลังโหลดจำนวนผู้รอและข้อมูลเส้นทาง</small>
+                </>
+              )}
+            </div>
             {isTripLoading && <small>กำลังตรวจสอบสถานะเที่ยวรถ...</small>}
             {(routeError || tripError) && (
               <small className="driver-error" role="alert">

@@ -1415,18 +1415,18 @@ button {
 
 .driver-departure-advice {
   display: grid;
-  gap: 3px;
-  padding: 8px 10px;
-  border: 1px solid;
-  border-radius: 8px;
+  gap: 5px;
+  padding: 12px;
+  border: 2px solid;
+  border-radius: 10px;
 }
 
 .driver-departure-advice strong {
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .driver-departure-advice small {
-  font-size: 8px;
+  font-size: 11px;
 }
 
 .driver-departure-advice.is-ready {
@@ -1445,6 +1445,12 @@ button {
   border-color: #e4ebea;
   background: #f6f8f7;
   color: #647781;
+}
+
+.driver-departure-advice.is-traveling {
+  border-color: #b7d9ed;
+  background: #f0f7fb;
+  color: #286789;
 }
 
 .driver-vehicle-icon,
