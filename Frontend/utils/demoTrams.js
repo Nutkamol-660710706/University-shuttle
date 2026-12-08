@@ -71,7 +71,7 @@ export function createRouteProfile(path) {
   return totalLength > 0 ? { segments, totalLength } : null;
 }
 
-function getDistanceAlongRoute(profile, position) {
+export function getDistanceAlongRoute(profile, position) {
   if (
     !profile?.segments.length ||
     !Array.isArray(position) ||

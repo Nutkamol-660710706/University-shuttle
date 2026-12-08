@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Clock3, TrainFront, Users } from "lucide-react";
-import TramMap from "./TramMap.jsx";
+import IllustratedPublicMap from "./IllustratedPublicMap.jsx";
 import {
   createRouteProfile,
   demoPassengerDensityLabels,
@@ -107,6 +107,9 @@ export default function PublicDisplay({
             : null,
         density: tramDensities[tram.id - 1],
         isTripActive: Boolean(currentTrip),
+        routeDistanceMeters:
+          ((distance % routeProfile.totalLength) + routeProfile.totalLength) %
+          routeProfile.totalLength,
       };
     });
   }, [
@@ -215,7 +218,7 @@ export default function PublicDisplay({
         <div className="public-section-heading">
           <div>
             <strong>แผนที่รถรับส่ง</strong>
-            <small>แตะป้ายเพื่อดูชื่อ · ใช้ปุ่มซูมหรือลากแผนที่เพื่อดูใกล้ขึ้น</small>
+            <small>แตะหมายเลขป้ายเพื่อดูชื่อ · รถ Demo วิ่งตามแนวเส้นทางในภาพ</small>
           </div>
           <span className="public-map-legend">
             <span className="public-legend-stop" /> ป้าย
@@ -233,16 +236,10 @@ export default function PublicDisplay({
                   : "ไม่พบเส้นทางที่เปิดใช้งาน")}
             </div>
           ) : (
-            <TramMap
+            <IllustratedPublicMap
               stops={stops}
-              route={activeRoute}
-              selectedStopNumber={null}
-              onSelectStop={() => {}}
-              userLocation={null}
-              isLocationTracking={false}
-              tramDensities={tramDensities}
-              activeDriverTrip={activeTrip}
-              isPublicView
+              routeProfile={routeProfile}
+              vehicles={displayVehicles}
             />
           )}
         </div>

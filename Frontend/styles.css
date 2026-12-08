@@ -2913,7 +2913,12 @@ button {
   width: 100%;
   height: 100dvh;
   min-height: 620px;
-  grid-template-rows: auto auto minmax(300px, 1.45fr) minmax(180px, 0.6fr) auto;
+  grid-template-rows:
+    auto
+    auto
+    minmax(clamp(440px, calc(56vw + 54px), 720px), 1.45fr)
+    minmax(180px, 0.6fr)
+    auto;
   gap: clamp(8px, 1vh, 14px);
   overflow: auto;
   padding: clamp(10px, 1.5vw, 22px);
@@ -3169,9 +3174,162 @@ button {
   background: #e7ece8;
 }
 
-.public-display-map .map-frame {
+.public-illustrated-map,
+.public-illustrated-map-viewport {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+}
+
+.public-illustrated-map {
+  background: #e7ece8;
+}
+
+.public-illustrated-map-viewport {
+  display: grid;
+  place-items: center;
+}
+
+.public-illustrated-map-canvas {
+  position: relative;
+  height: min(100%, 56.22vw);
+  max-width: 100%;
+  aspect-ratio: 1366 / 768;
+  transform-origin: center;
+  transition: transform 180ms ease-out;
+}
+
+.public-illustrated-map-image,
+.public-illustrated-map-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.public-illustrated-map-image {
+  display: block;
+  user-select: none;
+}
+
+.public-illustrated-map-overlay {
+  overflow: visible;
+  pointer-events: none;
+}
+
+.public-illustrated-stop-target {
+  cursor: pointer;
+  outline: none;
+  pointer-events: all;
+}
+
+.public-illustrated-stop-target circle {
+  fill: transparent;
+}
+
+.public-illustrated-stop-target:focus-visible circle,
+.public-illustrated-stop-target:hover circle {
+  fill: #ffffff35;
+  stroke: #fff;
+  stroke-width: 2px;
+}
+
+.public-illustrated-tram {
+  filter: drop-shadow(0 2px 2px #172a3a70);
+  pointer-events: none;
+}
+
+.public-illustrated-tram-label {
+  fill: #fff;
+  stroke: #426c94;
+  stroke-width: 1.5px;
+}
+
+.public-illustrated-tram text {
+  fill: #34566f;
+  font-family: Manrope, sans-serif;
+  font-size: 9px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+.public-illustrated-tram-body {
+  fill: #426c94;
+  stroke: #fff;
+  stroke-width: 2px;
+}
+
+.public-illustrated-tram-window {
+  fill: #dcebf2;
+}
+
+.public-illustrated-tram circle {
+  fill: #263d50;
+  stroke: #fff;
+  stroke-width: 1px;
+}
+
+.public-illustrated-stop-popup {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  max-width: 240px;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  transform: translate(-50%, calc(-100% - 13px));
+  border: 1px solid #e4ebec;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 3px 12px #243d4a30;
+  color: #334955;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.public-illustrated-stop-popup button,
+.public-illustrated-map-controls button {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: #657b84;
+  cursor: pointer;
+}
+
+.public-illustrated-stop-popup button {
+  padding: 0;
+}
+
+.public-illustrated-map-controls {
+  position: absolute;
+  z-index: 3;
+  right: 15px;
+  bottom: 15px;
+  display: grid;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid #e9eeee;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 3px 14px #253c4017;
+}
+
+.public-illustrated-map-controls button {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+}
+
+.public-illustrated-map-controls button:hover:not(:disabled) {
+  background: #eef6f4;
+  color: #138b78;
+}
+
+.public-illustrated-map-controls button:disabled {
+  color: #b6c0c2;
+  cursor: not-allowed;
 }
 
 .public-display-map-message {
@@ -3298,7 +3456,7 @@ button {
 
 @media (max-width: 700px) {
   .public-display {
-    grid-template-rows: auto auto minmax(240px, 1.1fr) minmax(180px, 0.75fr) auto;
+    grid-template-rows: auto auto minmax(310px, 1.1fr) minmax(180px, 0.75fr) auto;
     padding: 9px;
   }
 
