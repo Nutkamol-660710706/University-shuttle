@@ -12,6 +12,7 @@
     "test": "node --test",
     "start": "node Backend/index.js",
     "db:setup": "node Backend/db/setup.js",
+    "admin:setup": "node Backend/db/setupAdmin.js",
     "driver:setup": "node Backend/db/setupDriver.js",
     "driver:create": "node Backend/db/createDriver.js"
   },

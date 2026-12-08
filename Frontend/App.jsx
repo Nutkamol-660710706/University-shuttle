@@ -9,6 +9,7 @@ import {
   TrainFront,
 } from "lucide-react";
 import AuthDialog from "./components/auth/AuthDialog.jsx";
+import AdminPage from "./components/AdminPage.jsx";
 import MapWorkspace from "./components/MapWorkspace.jsx";
 import PublicDisplay from "./components/PublicDisplay.jsx";
 import StopSidebar from "./components/StopSidebar.jsx";
@@ -21,7 +22,9 @@ import { useWaitingStops } from "./hooks/useWaitingStops.js";
 
 function App() {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
-  return path === "/driver" ? <DriverPage /> : <PassengerApp />;
+  if (path === "/driver") return <DriverPage />;
+  if (path === "/admin") return <AdminPage />;
+  return <PassengerApp />;
 }
 
 function PassengerApp() {

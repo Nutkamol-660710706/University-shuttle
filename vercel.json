@@ -9,6 +9,10 @@
     {
       "source": "/driver",
       "destination": "/index.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/index.html"
     }
   ]
 }

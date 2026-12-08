@@ -1,4 +1,5 @@
 import express from "express";
+import adminRoutes from "./routes/adminRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import driverRoutes from "./routes/driverRoutes.js";
 import healthRoutes from "./routes/healthRoutes.js";
@@ -9,6 +10,7 @@ import waitingStopRoutes from "./routes/waitingStopRoutes.js";
 const app = express();
 
 app.use(express.json({ limit: "10kb" }));
+app.use("/api", adminRoutes);
 app.use("/api", authRoutes);
 app.use("/api", driverRoutes);
 app.use("/api", userLocationRoutes);
