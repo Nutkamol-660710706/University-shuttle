@@ -31,7 +31,7 @@ const demoTramIcons = Array.from({ length: 5 }, (_, index) =>
   }),
 );
 
-function MapControls({ userLocation, isDriverView }) {
+function MapControls({ userLocation, isDriverView, isPublicView }) {
   const map = useMap();
 
   return (
@@ -42,9 +42,9 @@ function MapControls({ userLocation, isDriverView }) {
       <button className="map-control" aria-label="ซูมออก" onClick={() => map.zoomOut()}>
         −
       </button>
-      <span className="map-control-divider" />
-      {!isDriverView && (
+      {!isDriverView && !isPublicView && (
         <>
+          <span className="map-control-divider" />
           <button
             className="map-control locate-control"
             aria-label="ดูตำแหน่งของฉัน"
@@ -228,11 +228,11 @@ export default function TramMap({
         dragRotate={false}
         shiftKeyRotate={false}
         touchRotate={false}
-        dragging={!isDriverView && !isPublicView}
-        scrollWheelZoom={!isPublicView}
-        doubleClickZoom={!isPublicView}
-        touchZoom={!isPublicView}
-        keyboard={!isPublicView}
+        dragging={!isDriverView}
+        scrollWheelZoom={!isDriverView}
+        doubleClickZoom={!isDriverView}
+        touchZoom={!isDriverView}
+        keyboard={!isDriverView}
         className="tracking-map"
       >
         <TileLayer
@@ -242,7 +242,11 @@ export default function TramMap({
         {(isDriverView || isPublicView) && route?.path?.length > 1 && (
           <Polyline
             positions={route.path}
-            pathOptions={{ color: route.color, opacity: 0.8, weight: 5 }}
+            pathOptions={{
+              color: route.color,
+              opacity: 0.9,
+              weight: isPublicView ? 7 : 5,
+            }}
           />
         )}
         {!isDriverView && (
@@ -267,13 +271,13 @@ export default function TramMap({
           <Marker
             key={stop.number}
             position={stop.position}
-            interactive={!isPublicView}
-            keyboard={!isPublicView}
+            interactive
+            keyboard
             icon={L.divIcon({
               className: "stop-marker-wrap",
-              html: `<span class="stop-marker stop-marker-number ${selectedStopNumber === stop.number ? "is-selected" : ""}"><span>${stop.number}</span></span>`,
-              iconSize: [27, 27],
-              iconAnchor: [13, 13],
+              html: `<span class="stop-marker stop-marker-number ${isPublicView ? "is-public" : ""} ${selectedStopNumber === stop.number ? "is-selected" : ""}"><span>${stop.number}</span></span>`,
+              iconSize: isPublicView ? [24, 24] : [27, 27],
+              iconAnchor: isPublicView ? [12, 12] : [13, 13],
             })}
             eventHandlers={
               isPublicView
@@ -283,11 +287,9 @@ export default function TramMap({
             title={`จุด ${stop.number}: ${stop.name}`}
             zIndexOffset={selectedStopNumber === stop.number ? 1000 : 0}
           >
-            {!isPublicView && (
-              <Popup className="stop-popup">
-                <strong>จุด {stop.number}: {stop.name}</strong>
-              </Popup>
-            )}
+            <Popup className="stop-popup">
+              <strong>จุด {stop.number}: {stop.name}</strong>
+            </Popup>
           </Marker>
         ))}
         {visibleTrams.filter((tram) => tram.position).map((tram) => {
@@ -369,10 +371,11 @@ export default function TramMap({
           userLocation={userLocation}
           isLocationTracking={isLocationTracking}
         />
-        {!isPublicView && (
+        {!isDriverView && (
           <MapControls
             userLocation={userLocation}
             isDriverView={isDriverView}
+            isPublicView={isPublicView}
           />
         )}
       </MapContainer>

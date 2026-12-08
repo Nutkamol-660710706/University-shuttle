@@ -215,7 +215,7 @@ export default function PublicDisplay({
         <div className="public-section-heading">
           <div>
             <strong>แผนที่รถรับส่ง</strong>
-            <small>แสดงครบทุกป้าย · หมุนเฉพาะแผนที่ให้อยู่แนวนอน</small>
+            <small>แตะป้ายเพื่อดูชื่อ · ใช้ปุ่มซูมหรือลากแผนที่เพื่อดูใกล้ขึ้น</small>
           </div>
           <span className="public-map-legend">
             <span className="public-legend-stop" /> ป้าย
