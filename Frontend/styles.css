@@ -3269,6 +3269,52 @@ button {
   stroke-width: 1px;
 }
 
+.public-user-stop-marker {
+  pointer-events: none;
+}
+
+.public-user-stop-pulse {
+  fill: none;
+  stroke: #2878d050;
+  stroke-width: 3px;
+}
+
+.public-user-stop-ring {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 6px;
+}
+
+.public-user-stop-ring-inner {
+  fill: none;
+  stroke: #2878d0;
+  stroke-width: 3px;
+}
+
+.public-user-stop-leader {
+  fill: none;
+  stroke: #2878d0;
+  stroke-linecap: round;
+  stroke-width: 3px;
+}
+
+.public-user-stop-label {
+  fill: #2878d0;
+  stroke: #fff;
+  stroke-width: 2px;
+}
+
+.public-user-stop-dot {
+  fill: #fff;
+}
+
+.public-user-stop-marker text {
+  fill: #fff;
+  font-family: "IBM Plex Sans Thai", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .public-illustrated-stop-popup {
   position: absolute;
   z-index: 2;

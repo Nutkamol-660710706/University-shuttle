@@ -8,6 +8,7 @@ import {
 
 const mapWidth = 1366;
 const mapHeight = 768;
+const userStopPosition = getIllustratedStopPosition(1);
 
 export default function IllustratedPublicMap({
   stops,
@@ -116,6 +117,29 @@ export default function IllustratedPublicMap({
                 </g>
               );
             })}
+            <g
+              className="public-user-stop-marker"
+              transform={`translate(${userStopPosition[0]} ${userStopPosition[1]})`}
+              aria-label="คุณอยู่ที่ป้าย 1"
+            >
+              <circle className="public-user-stop-pulse" r="22" />
+              <circle className="public-user-stop-ring" r="18" />
+              <circle className="public-user-stop-ring-inner" r="18" />
+              <path className="public-user-stop-leader" d="M 14 -11 L 28 -25" />
+              <rect
+                className="public-user-stop-label"
+                x="26"
+                y="-43"
+                width="150"
+                height="30"
+                rx="15"
+              />
+              <circle className="public-user-stop-dot" cx="41" cy="-28" r="4" />
+              <text x="51" y="-23">
+                คุณอยู่ที่ป้าย 1
+              </text>
+              <title>คุณอยู่ที่ป้าย 1</title>
+            </g>
           </svg>
           {selectedStop && selectedStopPosition && (
             <div

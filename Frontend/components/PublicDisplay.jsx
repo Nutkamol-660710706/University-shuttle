@@ -218,7 +218,7 @@ export default function PublicDisplay({
         <div className="public-section-heading">
           <div>
             <strong>แผนที่รถรับส่ง</strong>
-            <small>แตะหมายเลขป้ายเพื่อดูชื่อ · รถ Demo วิ่งตามแนวเส้นทางในภาพ</small>
+            <small>แตะหมายเลขป้ายเพื่อดูชื่อ · คุณอยู่ที่ป้าย 1</small>
           </div>
           <span className="public-map-legend">
             <span className="public-legend-stop" /> ป้าย
